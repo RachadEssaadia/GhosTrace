@@ -1,0 +1,43 @@
+rules:
+  - rule_id: RULE-001
+    name: Excessive Authentication Failures
+    description: Triggers when a user or source IP exhibits repeated failed authentication attempts.
+    enabled: true
+    severity: high
+    threshold: 5
+    window_minutes: 30
+    category: authentication
+
+  - rule_id: RULE-002
+    name: Suspicious Domain Pattern
+    description: Triggers when an event references a domain with suspicious TLDs, high entropy, or known simulated C2/phishing patterns.
+    enabled: true
+    severity: high
+    threshold: 1
+    suspicious_tlds: [".xyz", ".top", ".tk", ".ru", ".pw", ".cc", ".biz"]
+    category: domain
+
+  - rule_id: RULE-003
+    name: Repeated Communication with Rare Infrastructure
+    description: Triggers when multiple distinct users or hosts communicate with the same rare external IP or domain.
+    enabled: true
+    severity: critical
+    threshold: 3
+    category: infrastructure
+
+  - rule_id: RULE-004
+    name: Unusual Connection Frequency
+    description: Triggers when a host or IP initiates an abnormally high number of outbound connections in a short window.
+    enabled: true
+    severity: medium
+    threshold: 15
+    window_minutes: 15
+    category: network
+
+  - rule_id: RULE-005
+    name: Off-Hours Sensitive Access
+    description: Triggers on sensitive file access or administrative actions outside normal business hours (22:00-05:00 UTC).
+    enabled: true
+    severity: medium
+    threshold: 1
+    category: temporal
