@@ -1,55 +1,31 @@
-# 🛡️ GhostTrace — AI-Powered Cyber Threat Intelligence Platform
+# 👻 GhostTrace
 
-GhostTrace transforms isolated, seemingly unrelated cybersecurity events into an explainable **Knowledge Graph**, correlates suspicious communities and temporal bursts, scores candidate attack campaigns transparently, and generates evidence-grounded investigation reports.
+**AI-powered Cyber Threat Intelligence: discover hidden attack campaigns and see the evidence.**
+GenHacks 2026 · Track: AI, Agentic Systems, Cybersecurity, and Dev Tools
 
-## Architecture
+![Command Center](docs/screenshots/01_command_center.png)
 
-```mermaid
-flowchart LR
-    A[Synthetic Generator / CSV-JSON Upload] --> B[Preprocessing & Validation]
-    B --> C[SQLite Database]
-    B --> D[Entity & Relationship Extraction]
-    D --> E[NetworkX Knowledge Graph]
-    B --> F[Rule-Based Detection]
-    B --> G[Isolation Forest ML]
-    E --> H[Louvain Community Detection]
-    B --> I[Temporal Burst Analysis]
-    F & G & H & I --> J[Campaign Correlation & Risk Scoring]
-    J --> K[AI Investigation Agent]
-    K --> L[Streamlit 8-Page Dashboard & PDF/JSON/CSV Exports]
-```
+## Workflow
+**① Generate data → ② Inspect the hidden attacks → ③ Run detection → ④ Investigate → ⑤ Evidence & report**
 
-## Installation (Windows PowerShell)
+| | |
+|---|---|
+| ![](docs/screenshots/02b_attack_scenarios.png) | ![](docs/screenshots/04b_threat_graph_selected.png) |
+| ![](docs/screenshots/06_evidence.png) | ![](docs/screenshots/08_model_lab.png) |
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+## Quick start
+```bash
+python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
+streamlit run app.py        # click "Load demo & run detection"
+pytest                      # 44 tests, uses a temp database
 ```
+Optional LLM rewrite: copy `.env.example` to `.env` and set `OPENAI_API_KEY`. Everything works without it.
 
-## Quick Start & Demo
+## What's inside
+9 pages: Command Center · Data & Pipeline · Event Explorer · Threat Graph (Cytoscape.js) · Campaign Discovery · Evidence & Explainability · AI Investigator · Model Laboratory · Reports & Export. Python 96%.
 
-1. Generate the 10,000-event synthetic dataset:
-   ```powershell
-   python scripts/generate_dataset.py
-   ```
-2. Initialize SQLite:
-   ```powershell
-   python scripts/initialize_database.py
-   ```
-3. Launch the Streamlit dashboard:
-   ```powershell
-   streamlit run app.py
-   ```
-4. Click **⚡ Load Demo & Run Pipeline** in the sidebar to run the full end-to-end analysis in one click.
+## Read this first: honesty
+All data is **synthetic**. On the test seed, graph correlation has recall 1.0 but precision 0.12, and its risk score ranks false positives above real campaigns. The evidence layer helps separate them on this benchmark, but that does not prove real-world accuracy. See `FINAL_PRODUCT_AUDIT.md` and `KNOWN_LIMITATIONS.md`.
 
-## Running Tests
-
-```powershell
-pytest -v
-```
-
-## Limitations & Responsible Use
-- All malicious activity in the synthetic dataset is simulated and does not interact with real systems.
-- Campaign risk weights (`0.40 * Graph + 0.35 * Anomaly + 0.25 * Temporal`) are heuristic starting points, not scientifically calibrated constants.
-- The AI Investigation Agent never fabricates IPs, domains, or attacker attribution, and works 100% deterministically without an LLM API key.
+Docs: `GUIDE_PROJET_FR.md` (français) · `GENHACKS_SUBMISSION.md` · `UPDATED_ARCHITECTURE.md` · `UI_TEST_REPORT.md` · `FINAL_PRODUCT_AUDIT.md`

@@ -1,0 +1,242 @@
+{
+  "validation|Rule-Based Detection|coordinated_campaign": [
+    [
+      9449,
+      51
+    ],
+    [
+      488,
+      12
+    ]
+  ],
+  "validation|Rule-Based Detection|any_malicious": [
+    [
+      9151,
+      49
+    ],
+    [
+      786,
+      14
+    ]
+  ],
+  "validation|Isolation Forest|coordinated_campaign": [
+    [
+      9177,
+      323
+    ],
+    [
+      331,
+      169
+    ]
+  ],
+  "validation|Isolation Forest|any_malicious": [
+    [
+      9177,
+      23
+    ],
+    [
+      331,
+      469
+    ]
+  ],
+  "validation|Original Graph Correlation|coordinated_campaign": [
+    [
+      0,
+      9500
+    ],
+    [
+      0,
+      500
+    ]
+  ],
+  "validation|Original Graph Correlation|any_malicious": [
+    [
+      0,
+      9200
+    ],
+    [
+      0,
+      800
+    ]
+  ],
+  "validation|Improved Graph Correlation|coordinated_campaign": [
+    [
+      5813,
+      3687
+    ],
+    [
+      0,
+      500
+    ]
+  ],
+  "validation|Improved Graph Correlation|any_malicious": [
+    [
+      5732,
+      3468
+    ],
+    [
+      81,
+      719
+    ]
+  ],
+  "validation|Graph + Anomaly|coordinated_campaign": [
+    [
+      5813,
+      3687
+    ],
+    [
+      0,
+      500
+    ]
+  ],
+  "validation|Graph + Anomaly|any_malicious": [
+    [
+      5732,
+      3468
+    ],
+    [
+      81,
+      719
+    ]
+  ],
+  "validation|Graph + Anomaly + Temporal|coordinated_campaign": [
+    [
+      5813,
+      3687
+    ],
+    [
+      0,
+      500
+    ]
+  ],
+  "validation|Graph + Anomaly + Temporal|any_malicious": [
+    [
+      5732,
+      3468
+    ],
+    [
+      81,
+      719
+    ]
+  ],
+  "test|Rule-Based Detection|coordinated_campaign": [
+    [
+      9448,
+      52
+    ],
+    [
+      489,
+      11
+    ]
+  ],
+  "test|Rule-Based Detection|any_malicious": [
+    [
+      9151,
+      49
+    ],
+    [
+      786,
+      14
+    ]
+  ],
+  "test|Isolation Forest|coordinated_campaign": [
+    [
+      9113,
+      387
+    ],
+    [
+      392,
+      108
+    ]
+  ],
+  "test|Isolation Forest|any_malicious": [
+    [
+      9095,
+      105
+    ],
+    [
+      410,
+      390
+    ]
+  ],
+  "test|Original Graph Correlation|coordinated_campaign": [
+    [
+      0,
+      9500
+    ],
+    [
+      0,
+      500
+    ]
+  ],
+  "test|Original Graph Correlation|any_malicious": [
+    [
+      0,
+      9200
+    ],
+    [
+      0,
+      800
+    ]
+  ],
+  "test|Improved Graph Correlation|coordinated_campaign": [
+    [
+      5854,
+      3646
+    ],
+    [
+      0,
+      500
+    ]
+  ],
+  "test|Improved Graph Correlation|any_malicious": [
+    [
+      5737,
+      3463
+    ],
+    [
+      117,
+      683
+    ]
+  ],
+  "test|Graph + Anomaly|coordinated_campaign": [
+    [
+      5854,
+      3646
+    ],
+    [
+      0,
+      500
+    ]
+  ],
+  "test|Graph + Anomaly|any_malicious": [
+    [
+      5737,
+      3463
+    ],
+    [
+      117,
+      683
+    ]
+  ],
+  "test|Graph + Anomaly + Temporal|coordinated_campaign": [
+    [
+      5867,
+      3633
+    ],
+    [
+      250,
+      250
+    ]
+  ],
+  "test|Graph + Anomaly + Temporal|any_malicious": [
+    [
+      5737,
+      3463
+    ],
+    [
+      380,
+      420
+    ]
+  ]
+}

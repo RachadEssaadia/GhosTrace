@@ -171,3 +171,21 @@ class DetectionRuleRecord(Base):
     threshold = Column(Float, nullable=False)
     enabled = Column(Boolean, default=True)
     category = Column(String(64), nullable=True)
+
+
+class PipelineRunRecord(Base):
+    """Execution history of pipeline runs (status, parameters, timings, errors)."""
+
+    __tablename__ = "pipeline_runs"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    run_id = Column(String(64), nullable=False, unique=True, index=True)
+    dataset_name = Column(String(255), nullable=True)
+    source_type = Column(String(50), nullable=True)
+    status = Column(String(32), nullable=False, index=True)  # running | success | failed
+    params_json = Column(Text, nullable=True)
+    stats_json = Column(Text, nullable=True)
+    error_message = Column(Text, nullable=True)
+    started_at = Column(DateTime, default=datetime.utcnow, index=True)
+    finished_at = Column(DateTime, nullable=True)
+    duration_seconds = Column(Float, nullable=True)

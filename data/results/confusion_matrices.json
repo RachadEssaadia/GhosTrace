@@ -1,0 +1,82 @@
+{
+  "validation_1_Original_Graph": [
+    [
+      0,
+      9500
+    ],
+    [
+      0,
+      500
+    ]
+  ],
+  "validation_2_Weighted_Graph": [
+    [
+      5813,
+      3687
+    ],
+    [
+      0,
+      500
+    ]
+  ],
+  "validation_3_Graph_Plus_Anomaly": [
+    [
+      5813,
+      3687
+    ],
+    [
+      0,
+      500
+    ]
+  ],
+  "validation_4_Graph_Anomaly_Temporal": [
+    [
+      5813,
+      3687
+    ],
+    [
+      0,
+      500
+    ]
+  ],
+  "test_1_Original_Graph": [
+    [
+      0,
+      9500
+    ],
+    [
+      0,
+      500
+    ]
+  ],
+  "test_2_Weighted_Graph": [
+    [
+      5854,
+      3646
+    ],
+    [
+      0,
+      500
+    ]
+  ],
+  "test_3_Graph_Plus_Anomaly": [
+    [
+      5854,
+      3646
+    ],
+    [
+      0,
+      500
+    ]
+  ],
+  "test_4_Graph_Anomaly_Temporal": [
+    [
+      5867,
+      3633
+    ],
+    [
+      250,
+      250
+    ]
+  ]
+}

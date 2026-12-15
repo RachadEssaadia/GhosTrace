@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     processed_dir: Path = BASE_DIR / "data" / "processed"
     generated_dir: Path = BASE_DIR / "data" / "generated"
     exports_dir: Path = BASE_DIR / "data" / "exports"
+    results_dir: Path = BASE_DIR / "data" / "results"
     models_dir: Path = BASE_DIR / "models"
     rules_path: Path = BASE_DIR / "config" / "detection_rules.yaml"
 
@@ -54,6 +55,7 @@ class Settings(BaseSettings):
             self.processed_dir,
             self.generated_dir,
             self.exports_dir,
+            self.results_dir,
             self.models_dir,
         ]:
             d.mkdir(parents=True, exist_ok=True)

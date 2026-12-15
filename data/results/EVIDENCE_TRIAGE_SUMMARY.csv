@@ -1,0 +1,2 @@
+campaigns,true_campaigns,auroc_risk_score,auroc_triage_score,mean_benign_signals_true,mean_benign_signals_false
+95,19,0.3428,1.0,0.63,4.92

@@ -1,6 +1,7 @@
 """Repository layer for CRUD operations on GhostTrace SQLite tables."""
 
 import json
+from datetime import datetime
 from typing import Any, Dict, List, Optional
 import pandas as pd
 from sqlalchemy.orm import Session
@@ -15,6 +16,7 @@ from database.models import (
     EventRecord,
     InvestigationRecord,
     ModelRunRecord,
+    PipelineRunRecord,
     RelationshipRecord,
 )
 
@@ -184,3 +186,88 @@ def _clean_str(val: Any) -> Optional[str]:
         return None
     s = str(val).strip()
     return s if s and s.lower() != "nan" and s.lower() != "none" else None
+
+
+# ---------------------------------------------------------------------------
+# Pipeline run history
+# ---------------------------------------------------------------------------
+def start_pipeline_run(session: Session, run_id: str, dataset_name: str, source_type: str, params: Dict[str, Any]) -> None:
+    """Record the start of a pipeline run."""
+    session.add(
+        PipelineRunRecord(
+            run_id=run_id,
+            dataset_name=dataset_name,
+            source_type=source_type,
+            status="running",
+            params_json=json.dumps(params, default=str),
+            started_at=datetime.utcnow(),
+        )
+    )
+
+
+def finish_pipeline_run(
+    session: Session,
+    run_id: str,
+    status: str,
+    stats: Optional[Dict[str, Any]] = None,
+    error_message: Optional[str] = None,
+) -> None:
+    """Mark a pipeline run as finished (success | failed) with stats or an error."""
+    rec = session.query(PipelineRunRecord).filter_by(run_id=run_id).first()
+    if rec is None:
+        return
+    rec.status = status
+    rec.finished_at = datetime.utcnow()
+    rec.duration_seconds = (rec.finished_at - rec.started_at).total_seconds() if rec.started_at else None
+    rec.stats_json = json.dumps(stats or {}, default=str)
+    rec.error_message = (error_message or "")[:2000] or None
+
+
+def load_pipeline_runs(session: Session, limit: int = 50) -> List[Dict[str, Any]]:
+    """Return the most recent pipeline runs, newest first."""
+    rows = session.query(PipelineRunRecord).order_by(PipelineRunRecord.started_at.desc()).limit(limit).all()
+    out: List[Dict[str, Any]] = []
+    for r in rows:
+        out.append(
+            {
+                "run_id": r.run_id,
+                "dataset": r.dataset_name,
+                "source": r.source_type,
+                "status": r.status,
+                "started_at": r.started_at,
+                "duration_s": round(r.duration_seconds, 2) if r.duration_seconds is not None else None,
+                "params": json.loads(r.params_json) if r.params_json else {},
+                "stats": json.loads(r.stats_json) if r.stats_json else {},
+                "error": r.error_message,
+            }
+        )
+    return out
+
+
+def load_investigations(session: Session, limit: int = 100) -> List[Dict[str, Any]]:
+    """Return previously saved investigations, newest first."""
+    rows = session.query(InvestigationRecord).order_by(InvestigationRecord.created_at.desc()).limit(limit).all()
+    return [
+        {
+            "investigation_id": r.investigation_id,
+            "campaign_id": r.campaign_id,
+            "mode": r.mode,
+            "report_markdown": r.report_markdown,
+            "created_at": r.created_at,
+        }
+        for r in rows
+    ]
+
+
+ANALYST_STATUSES = ["New", "Under Investigation", "Confirmed Malicious", "False Positive"]
+
+
+def update_campaign_status(session: Session, campaign_id: str, status: str) -> bool:
+    """Persist the analyst disposition of a campaign. Only whitelisted statuses are accepted."""
+    if status not in ANALYST_STATUSES:
+        raise ValueError(f"Invalid status '{status}'. Allowed: {ANALYST_STATUSES}")
+    rec = session.query(CampaignRecord).filter_by(campaign_id=campaign_id).first()
+    if rec is None:
+        return False
+    rec.investigation_status = status
+    return True

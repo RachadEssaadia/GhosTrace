@@ -15,6 +15,7 @@ data/raw/*
 data/processed/*
 data/generated/*
 data/exports/*
+data/backups/
 data/*.db
 models/*.joblib
 !data/raw/.gitkeep

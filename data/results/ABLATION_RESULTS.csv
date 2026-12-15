@@ -1,0 +1,6 @@
+ablation,campaigns_detected,event_precision,event_recall,event_f1,false_positives,campaign_precision,campaign_recall,campaign_f1
+Graph_Only,11,0.1206,1.0,0.2152,3646,0.1818,1.0,0.3077
+Graph_Plus_Anomaly,11,0.1206,1.0,0.2152,3646,0.1818,1.0,0.3077
+Graph_Plus_Temporal,11,0.1206,1.0,0.2152,3646,0.1818,1.0,0.3077
+Graph_Plus_Entity_Intel,11,0.1206,1.0,0.2152,3646,0.1818,1.0,0.3077
+Full_Combined_Model,11,0.1206,1.0,0.2152,3646,0.1818,1.0,0.3077

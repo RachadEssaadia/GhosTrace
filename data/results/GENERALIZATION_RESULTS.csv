@@ -1,0 +1,4 @@
+scenario,seed,events,gt_campaigns,campaign_ratio,isolated_ratio,pred_campaigns,event_precision,event_recall,event_f1,false_positives,false_negatives,campaign_precision,campaign_recall,campaign_f1
+Small_1Camp_HighNoise,2026,5000,1,0.05,0.08,9,0.0,0.0,0.0,1667,250,0.0,0.0,0.0
+Multi_4Camps_10k,2026,10000,4,0.05,0.03,11,0.1198,1.0,0.2139,3674,0,0.2727,0.75,0.4
+Large_15k_LowSignal,2026,15000,2,0.02,0.03,26,0.0503,1.0,0.0958,5664,0,0.0769,1.0,0.1428

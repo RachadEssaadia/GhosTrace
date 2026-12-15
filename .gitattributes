@@ -1,0 +1,5 @@
+# Keep GitHub's language bar honest: third-party / generated assets are not "our" code.
+dashboard/components/threat_graph_frontend/cytoscape.min.js linguist-vendored
+lib/** linguist-vendored
+docs/** linguist-documentation
+*.md linguist-documentation
