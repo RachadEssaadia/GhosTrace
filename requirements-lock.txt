@@ -1,0 +1,36 @@
+# Pinned direct dependencies verified on Python 3.11.9 (66+ tests passing)
+# Note: transitive dependencies resolve via pip; for full offline freeze run `pip freeze`.
+
+# Core
+python-dotenv==1.2.4
+pydantic==2.14.3
+pydantic-settings==2.16.4
+PyYAML==6.0.3
+
+# Data & ML
+pandas==3.0.6
+numpy==2.4.6
+scikit-learn==1.9.1
+scipy==1.17.1
+joblib==1.6.0
+faker==40.69.0
+
+# Graph & Community Detection
+networkx==3.6.1
+python-louvain==0.16
+
+# Database
+SQLAlchemy==2.1.8
+
+# Dashboard & Visualization
+streamlit==1.68.0
+plotly==7.2.0
+
+# Reporting
+fpdf2==2.9.0
+
+# Optional LLM
+openai==3.69.1
+
+# Testing
+pytest==9.2.0

@@ -138,7 +138,7 @@ def preprocess_events(raw_df: pd.DataFrame) -> Tuple[pd.DataFrame, pd.DataFrame,
         ]
 
     # Normalize timestamps to UTC
-    df["timestamp_parsed"] = pd.to_datetime(df["timestamp"], utc=True, errors="coerce")
+    df["timestamp_parsed"] = pd.to_datetime(df["timestamp"], utc=True, format="mixed", errors="coerce")
     invalid_ts_mask = df["timestamp_parsed"].isna()
     invalid_type_mask = df["event_type"].isna() | (df["event_type"].astype(str).str.strip() == "")
     invalid_mask = invalid_ts_mask | invalid_type_mask

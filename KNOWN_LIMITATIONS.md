@@ -1,6 +1,18 @@
 # GhostTrace — Known Limitations
 
-1. **Synthetic Telemetry Only:** All campaigns and normal traffic are simulated; real-world SOC deployment requires validation on operational logs.
-2. **Event-Level Precision (`0.1198`):** Community-to-event expansion still includes some benign events sharing external infrastructure with anomalous events.
-3. **Campaign Fragmentation:** Louvain community detection produces ~`9.5` candidate clusters for `2` ground-truth campaigns.
+1. **Synthetic Telemetry (Core Benchmark):** All core campaign and normal enterprise traffic scenarios are simulated; real-world SOC deployment requires validation on operational logs.
+2. **Event-Level Precision (`0.1198` on Core Synthetic Benchmark):** Community-to-event expansion still includes some benign events sharing external infrastructure with anomalous events.
+3. **Campaign Fragmentation (Core Synthetic Benchmark):** Louvain community detection produces ~`9.5` candidate clusters for `2` ground-truth campaigns.
 4. **Batch Feature Aggregation:** Isolation Forest computes per-user counts over the full batch; streaming production use requires causal sliding windows.
+5. **No Live Interface Capture or Raw `.pcapng` Parsing:** `scapy`, `pyshark`, `dpkt`, and `tshark` are not installed. Interface capture is intentionally refused (`LiveCaptureDenied`) even if `LIVE_CAPTURE_MODE=authorized`. Only pre-exported enriched CSV captures are processed offline.
+6. **Optional `NORMAL` Capture Not Bundled (Privacy):** The original `normal_capture_enriched.csv` is a real local Wi-Fi capture containing hardware MAC addresses, LAN/public IPs, link-local IPv6, and DNS queries. It is intentionally excluded pending anonymization or explicit release approval; only loopback (`127.0.0.1`) `PORT_SCAN` and `SYN_BURST` CSVs are bundled.
+7. **Loopback Laboratory Captures Yield 0 Coordinated Campaigns:** The bundled GhostTrace Live captures target `127.0.0.1` without multi-user external infrastructure. GhostTrace's campaign correlator intentionally excludes loopback addresses and therefore reports `0` coordinated external campaigns for these captures.
+8. **Live Thresholds Are Experimental:** Port scan (`unique_syn_destination_ports >= 8`, `tcp_syn_count >= 10`) and SYN burst (`tcp_syn_count >= 20`, `tcp_packets >= 20`, `tcp_syn_ratio >= 0.10`) thresholds are uncalibrated lab defaults.
+9. **Window-Level Ground Truth Absent for Live Attacks:** Only `NORMAL` windows carry capture-provenance `ground_truth_label="normal"`. `PORT_SCAN` and `SYN_BURST` windows stay unlabelled (`None`) so background windows are never mislabeled as attacks.
+10. **Fixed Heuristic Triage Confidence:** `live_confidence` in normalized Live events (`0.84` / `0.72` / `0.55` / `0.15`) is a deterministic analyst prioritization heuristic, not a calibrated probability.
+11. **Duplicate Capture Read Inside Live Evidence Module:** `vendor/ghosttrace_live/src/evidence/evidence_engine.py` re-reads each capture CSV from disk to extract packet evidence, keeping the engine logic faithful to the standalone Live module.
+12. **Single Active Session File & DB Compatibility:** Live session artifacts are persisted to a single atomic file (`data/live_sessions/latest.json`, max 25 MB read guard). `live_confidence`, `live_incident_id`, and `live_evidence_ids` are stored in `EventRecord.description` and `event_links` inside `latest.json` rather than adding new SQLite columns.
+13. **SQLite Analysis Replacement:** Running the pipeline replaces active analysis tables after an optional online SQLite snapshot (`snapshot_before=True`).
+14. **Missing Repository `LICENSE` File:** Neither GhostTrace nor the external GhostTrace Live folder contains a `LICENSE` file; an explicit license (e.g., MIT/Apache-2.0) should be chosen before public open-source release.
+15. **Legacy `lib/` Static Assets:** Unused PyVis static assets (`lib/vis-9.1.2/`, `lib/tom-select/`, `lib/bindings/`) remain in the repo; `pyvis` was removed from `requirements.txt` because GhostTrace uses Cytoscape.js.
+16. **Clean-Venv PyPI Install Not Verified Offline:** This audit environment has no network access to PyPI, so `pip install -r requirements.txt` against PyPI could not be executed end-to-end here; `pip check` and cwd-independent imports were verified locally instead.

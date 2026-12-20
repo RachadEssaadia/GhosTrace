@@ -32,6 +32,14 @@ class Settings(BaseSettings):
     # Database
     ghosttrace_db_path: str = Field(default=str(BASE_DIR / "data" / "ghosttrace.db"))
 
+    # GhostTrace Live (network monitoring).
+    # Leave GHOSTTRACE_LIVE_ROOT empty to use the bundled portable engines in vendor/ghosttrace_live.
+    # Capture stays off unless the mode is exactly "authorized" (not implemented in this build).
+    ghosttrace_live_root: str = Field(default="")
+    live_captures_dir: Optional[str] = Field(default=None)
+    live_capture_mode: str = Field(default="disabled")
+    live_allowed_interfaces: str = Field(default="")
+
     # Logging
     ghosttrace_log_level: str = Field(default="INFO")
 
@@ -57,6 +65,7 @@ class Settings(BaseSettings):
             self.exports_dir,
             self.results_dir,
             self.models_dir,
+            self.data_dir / "live_sessions",
         ]:
             d.mkdir(parents=True, exist_ok=True)
 

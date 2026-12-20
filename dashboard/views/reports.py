@@ -14,9 +14,19 @@ from dashboard.components.ui import note, page_header, panel_title
 from database.db import get_session
 from database.repositories import save_investigation
 from src.ai_agent.investigator import InvestigationAgent
+from src.live.service import export_session_report_markdown, load_latest_session
 from src.reporting.exporter import dataframe_to_csv_bytes, evidence_tables, report_pdf_bytes
 
 GT = ["ground_truth_label", "ground_truth_campaign"]
+
+
+def _pdf_footer(b: dict) -> str:
+    source_type = str((b.get("dataset") or {}).get("source_type") or "generated")
+    if source_type == "live_offline":
+        return "GhostTrace - offline laboratory capture - candidate findings require analyst verification"
+    if source_type == "uploaded":
+        return "GhostTrace - uploaded logs - candidate findings require analyst verification"
+    return "GhostTrace - synthetic data - candidate findings require analyst verification"
 
 
 def render() -> None:
@@ -25,7 +35,14 @@ def render() -> None:
     if b["events"].empty:
         note("Nothing to export yet. Run the pipeline first.", "warn")
         return
-    tabs = st.tabs(["Investigation report", "Campaigns", "Evidence", "Events & alerts", "Previous investigations", "Evaluation files"])
+    footer = _pdf_footer(b)
+    live_session = load_latest_session()
+    ds_name = (b.get("dataset") or {}).get("name")
+    show_live = bool(live_session and ds_name and live_session.get("dataset_name") == ds_name)
+    tab_names = ["Investigation report", "Campaigns", "Evidence", "Events & alerts", "Previous investigations", "Evaluation files"]
+    if show_live:
+        tab_names.append("Live session")
+    tabs = st.tabs(tab_names)
 
     with tabs[0]:
         if not b["campaigns"]:
@@ -45,7 +62,7 @@ def render() -> None:
                 with st.container(border=True):
                     st.markdown(inv["report_markdown"])
                 a, c = st.columns(2)
-                a.download_button("Download PDF", report_pdf_bytes(f"GhostTrace Investigation - {camp['campaign_id']}", inv["report_markdown"]), file_name=f"{camp['campaign_id']}_report.pdf", mime="application/pdf", width="stretch")
+                a.download_button("Download PDF", report_pdf_bytes(f"GhostTrace Investigation - {camp['campaign_id']}", inv["report_markdown"], footer=footer), file_name=f"{camp['campaign_id']}_report.pdf", mime="application/pdf", width="stretch")
                 c.download_button("Download Markdown", inv["report_markdown"], file_name=f"{camp['campaign_id']}_report.md", mime="text/markdown", width="stretch")
 
     with tabs[1]:
@@ -88,7 +105,7 @@ def render() -> None:
             sel = next(i for i in invs if i["investigation_id"] == pick)
             with st.container(border=True):
                 st.markdown(sel["report_markdown"])
-            st.download_button("Download PDF", report_pdf_bytes(f"GhostTrace Investigation - {sel['campaign_id']}", sel["report_markdown"]), file_name=f"{pick}.pdf", mime="application/pdf")
+            st.download_button("Download PDF", report_pdf_bytes(f"GhostTrace Investigation - {sel['campaign_id']}", sel["report_markdown"], footer=footer), file_name=f"{pick}.pdf", mime="application/pdf")
 
     with tabs[5]:
         files = sorted(settings.results_dir.glob("*"))
@@ -97,3 +114,14 @@ def render() -> None:
                 st.download_button(f.name, f.read_bytes(), file_name=f.name, key=f"dl_{f.name}")
         if not files:
             st.caption("No evaluation file in data/results yet.")
+
+    if show_live and live_session is not None:
+        with tabs[6]:
+            md = export_session_report_markdown(live_session)
+            with st.container(border=True):
+                st.markdown(md)
+            sid = live_session.get("session_id") or "live_session"
+            a, c, d_ = st.columns(3)
+            a.download_button("Live report PDF", report_pdf_bytes(f"GhostTrace Live Report - {sid}", md, footer=footer), file_name=f"{sid}.pdf", mime="application/pdf", width="stretch")
+            c.download_button("Live report Markdown", md, file_name=f"{sid}.md", mime="text/markdown", width="stretch")
+            d_.download_button("Live session JSON", json.dumps(live_session, indent=2, default=str), file_name=f"{sid}.json", mime="application/json", width="stretch")

@@ -155,11 +155,20 @@ def render() -> None:
     a, c = st.columns([3, 2])
     with a:
         panel_title("Top suspicious entities")
-        ent = pd.DataFrame(entities).sort_values("risk_score", ascending=False).head(10)
-        st.dataframe(ent[["entity_id", "entity_type", "occurrence_count", "risk_score"]].rename(columns={"entity_id": "Entity", "entity_type": "Type", "occurrence_count": "Seen", "risk_score": "Risk"}),
-                     column_config={"Risk": st.column_config.ProgressColumn("Risk", min_value=0, max_value=100, format="%.0f")}, width="stretch", hide_index=True, height=300)
+        ent = pd.DataFrame(entities)
+        if not ent.empty and "risk_score" in ent.columns:
+            ent = ent.sort_values("risk_score", ascending=False).head(10)
+            st.dataframe(ent[["entity_id", "entity_type", "occurrence_count", "risk_score"]].rename(columns={"entity_id": "Entity", "entity_type": "Type", "occurrence_count": "Seen", "risk_score": "Risk"}),
+                         column_config={"Risk": st.column_config.ProgressColumn("Risk", min_value=0, max_value=100, format="%.0f")}, width="stretch", hide_index=True, height=300)
+        else:
+            st.caption("No entities extracted in the active dataset.")
     with c:
-        panel_title("Detection indicators (vs. simulated ground truth)")
+        eval_title = (
+            "Detection indicators (vs. simulated ground truth)"
+            if ds.get("source_type", "generated") == "generated"
+            else "Detection indicators (ground truth)"
+        )
+        panel_title(eval_title)
         e = evaluate_detection_approaches(ev, campaigns)
         if e.get("evaluated"):
             a_, g_, cl = e["approach_a_isolated"], e["approach_b_graph_correlation"], e["campaign_level"]
@@ -171,7 +180,7 @@ def render() -> None:
             m[1].metric("Graph correlation recall", g_["recall"])
             st.caption(f"{cl['matched_gt_campaigns']} of {cl['gt_campaigns']} simulated campaigns rediscovered among {cl['pred_campaigns']} candidates. Synthetic data: not a production accuracy claim.")
         else:
-            st.caption("No ground truth in this dataset (e.g. uploaded logs), so no accuracy can be computed.")
+            st.caption(e.get("reason") or "No ground truth in this dataset (e.g. uploaded logs), so no accuracy can be computed.")
 
     panel_title("Recent security incidents")
     al = pd.DataFrame(f_alerts)

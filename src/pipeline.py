@@ -2,7 +2,7 @@
 
 import time
 import uuid
-from typing import Any, Callable, Dict, Optional
+from typing import Any, Callable, Dict, List, Optional
 import pandas as pd
 
 from config.settings import settings
@@ -46,6 +46,7 @@ def run_full_pipeline(
     weight_temporal: float = settings.weight_temporal,
     progress_callback: Optional[Callable[[str, float], None]] = None,
     snapshot_before: bool = False,
+    external_alerts: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     """
     Execute the complete GhostTrace pipeline (with run tracking):
@@ -88,6 +89,7 @@ def run_full_pipeline(
         result = _run_pipeline_stages(
             raw_df, dataset_name, source_type, contamination, window_minutes,
             weight_graph, weight_anomaly, weight_temporal, _progress,
+            external_alerts=external_alerts,
         )
     except Exception as exc:
         logger.exception("Pipeline run %s failed", run_id)
@@ -122,6 +124,7 @@ def _run_pipeline_stages(
     weight_anomaly: float,
     weight_temporal: float,
     _progress: Callable[[str, float], None],
+    external_alerts: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     """Run the analytical stages and persist results atomically (original algorithm order preserved)."""
     _progress("Preprocessing & validation", 0.05)
@@ -133,10 +136,36 @@ def _run_pipeline_stages(
     kg.build_from_events(valid_df)
     entities, relationships = extract_entities_and_relationships(valid_df)
 
-    # Rule-based detection
+    # Rule-based detection (+ optional normalized external alerts, e.g. from GhostTrace Live)
     _progress("Rule-based detection", 0.30)
     rules = load_rules()
     alerts = run_rule_detection(valid_df, rules)
+    if external_alerts:
+        valid_ids = set(valid_df["event_id"].astype(str))
+        seen_alert_ids = {a.get("alert_id") for a in alerts}
+        merged_count = 0
+        for ext in external_alerts:
+            aid = str(ext.get("alert_id") or "").strip()
+            eid = ext.get("event_id")
+            if not aid or aid in seen_alert_ids:
+                continue
+            if eid is not None and str(eid) not in valid_ids:
+                continue
+            alerts.append(
+                {
+                    "alert_id": aid,
+                    "event_id": str(eid) if eid is not None else None,
+                    "rule_id": str(ext.get("rule_id") or "EXTERNAL")[:64],
+                    "title": str(ext.get("title") or "External alert")[:255],
+                    "severity": str(ext.get("severity") or "medium").lower()[:32],
+                    "description": str(ext.get("description") or "")[:4000] or None,
+                    "entity_id": str(ext.get("entity_id"))[:255] if ext.get("entity_id") else None,
+                }
+            )
+            seen_alert_ids.add(aid)
+            merged_count += 1
+        if merged_count:
+            logger.info("Merged %d external alert(s) into pipeline alerts", merged_count)
 
     # ML Anomaly Detection (unsupervised)
     _progress("Isolation Forest anomaly detection", 0.42)

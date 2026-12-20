@@ -7,15 +7,20 @@ __pycache__/
 venv/
 env/
 
-# Environment
+# Environment & Secrets
 .env
+.env.*
+!.env.example
 
 # Data & Models
+# Local validation artifacts
+data/validation/
 data/raw/*
 data/processed/*
 data/generated/*
 data/exports/*
 data/backups/
+data/live_sessions/
 data/*.db
 models/*.joblib
 !data/raw/.gitkeep
@@ -24,10 +29,17 @@ models/*.joblib
 !data/exports/.gitkeep
 !models/.gitkeep
 
-# Testing & IDE
+# Raw Packet Captures (never commit private captures)
+*.pcap
+*.pcapng
+*.cap
+
+# Testing, IDE & Temp
 .pytest_cache/
 .coverage
 htmlcov/
 .vscode/
 .idea/
 *.log
+*.tmp
+*.bak

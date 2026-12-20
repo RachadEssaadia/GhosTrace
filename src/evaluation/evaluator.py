@@ -23,26 +23,35 @@ def evaluate_detection_approaches(
     if df.empty or "ground_truth_label" not in df.columns or df["ground_truth_label"].isna().all():
         return {"evaluated": False, "reason": "No ground_truth_label available in dataset."}
 
+    labeled = df[df["ground_truth_label"].notna()].copy()
+    if labeled.empty:
+        return {"evaluated": False, "reason": "No ground_truth_label available in dataset."}
+
     # Ground truth: 1 if coordinated_campaign or isolated_anomaly, 0 if normal
-    y_true_all = (df["ground_truth_label"] != "normal").astype(int).values
-    y_true_camp = (df["ground_truth_label"] == "coordinated_campaign").astype(int).values
+    y_true_all = (labeled["ground_truth_label"] != "normal").astype(int).values
+    if int(y_true_all.sum()) == 0:
+        return {
+            "evaluated": False,
+            "reason": "Labeled rows contain only 'normal' provenance labels; no positive ground truth is available.",
+        }
+    y_true_camp = (labeled["ground_truth_label"] == "coordinated_campaign").astype(int).values
 
     # Approach A: Isolated ML anomaly detection
-    y_pred_a = df["is_anomaly"].astype(int).values
+    y_pred_a = labeled["is_anomaly"].astype(int).values
     metrics_a = _compute_metrics(y_true_all, y_pred_a)
 
     # Approach B: Graph-based campaign correlation (events belonging to detected campaigns)
     camp_event_ids = set()
     for c in campaigns:
         camp_event_ids.update(c.get("event_ids", []))
-    y_pred_b = df["event_id"].isin(camp_event_ids).astype(int).values
+    y_pred_b = labeled["event_id"].isin(camp_event_ids).astype(int).values
     metrics_b = _compute_metrics(y_true_camp, y_pred_b)
 
     return {
         "evaluated": True,
         "approach_a_isolated": metrics_a,
         "approach_b_graph_correlation": metrics_b,
-        "campaign_level": evaluate_campaign_level(df, campaigns),
+        "campaign_level": evaluate_campaign_level(labeled, campaigns),
         "note": "Evaluated on synthetic ground-truth labels; real-world performance requires operational validation.",
     }
 
