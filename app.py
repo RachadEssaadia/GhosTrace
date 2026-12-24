@@ -34,7 +34,12 @@ if st._config.get_option("theme.base") != mode:
         st._config.set_option(f"theme.{option}", value)
     st.rerun()
 st.markdown(css(mode), unsafe_allow_html=True)
-init_db()
+@st.cache_resource
+def initialize_database():
+    init_db()
+
+
+initialize_database()
 
 PAGES = {
     "command": st.Page(command_center.render, title="Command Center", icon=":material/dashboard:", url_path="command-center", default=True),
