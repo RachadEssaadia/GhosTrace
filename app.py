@@ -14,20 +14,33 @@ import streamlit as st
 
 from dashboard import data_access as da
 from dashboard import nav
-from dashboard.styles.theme import SOC_CSS
+from dashboard.styles.theme import MODES, css
 from dashboard.views import (
-    assistant, campaigns, command_center, evidence, event_explorer, live_monitor, model_lab, pipeline_mgmt, reports, threat_graph,
+    assistant, campaigns, command_center, evidence, event_explorer, live_monitor, model_lab, network_frames, pipeline_mgmt, reports, threat_graph,
 )
 from database.db import init_db
 
 st.set_page_config(page_title="GhostTrace | Cyber Threat Intelligence", page_icon="🛡️", layout="wide", initial_sidebar_state="expanded")
-st.markdown(SOC_CSS, unsafe_allow_html=True)
+
+# Streamlit's theme option drives native widgets (tables, inputs). It is shared by the whole
+# server process, which suits a local single-user app.
+if "dark_mode" not in st.session_state:
+    st.session_state["dark_mode"] = st._config.get_option("theme.base") != "light"
+mode = "dark" if st.sidebar.toggle("🌙 Dark mode", key="dark_mode") else "light"
+if st._config.get_option("theme.base") != mode:
+    colors = MODES[mode]
+    for option, value in {"base": mode, "primaryColor": colors["cyan"], "backgroundColor": colors["bg"],
+                          "secondaryBackgroundColor": colors["panel"], "textColor": colors["text"]}.items():
+        st._config.set_option(f"theme.{option}", value)
+    st.rerun()
+st.markdown(css(mode), unsafe_allow_html=True)
 init_db()
 
 PAGES = {
     "command": st.Page(command_center.render, title="Command Center", icon=":material/dashboard:", url_path="command-center", default=True),
     "pipeline": st.Page(pipeline_mgmt.render, title="Data & Pipeline", icon=":material/account_tree:", url_path="data-pipeline"),
     "live": st.Page(live_monitor.render, title="Network Monitoring", icon=":material/wifi_tethering:", url_path="network-monitoring"),
+    "frames": st.Page(network_frames.render, title="Network Frames", icon=":material/lan:", url_path="network-frames"),
     "events": st.Page(event_explorer.render, title="Event Explorer", icon=":material/manage_search:", url_path="events"),
     "graph": st.Page(threat_graph.render, title="Threat Graph", icon=":material/hub:", url_path="threat-graph"),
     "campaigns": st.Page(campaigns.render, title="Campaign Discovery", icon=":material/radar:", url_path="campaigns"),
@@ -38,13 +51,14 @@ PAGES = {
 }
 nav.register(PAGES)
 
-st.logo(str(Path(__file__).resolve().parent / "dashboard" / "static" / "logo.svg"), size="large")
+st.logo(str(Path(__file__).resolve().parent / "dashboard" / "static" / ("logo.svg" if mode == "dark" else "logo_light.svg")), size="large")
 
 page = st.navigation(
-    {"Workflow": [PAGES["command"], PAGES["pipeline"], PAGES["live"]],
-     "Investigate": [PAGES["events"], PAGES["graph"], PAGES["campaigns"], PAGES["evidence"]],
-     "Intelligence": [PAGES["assistant"], PAGES["lab"], PAGES["reports"]]},
+    {"🧪 Log tests (synthetic data)": [PAGES[k] for k in ("command", "pipeline", "events", "lab")],
+     "📡 Network frame analysis": [PAGES[k] for k in ("frames", "live")],
+     "🔎 Investigation": [PAGES[k] for k in ("graph", "campaigns", "evidence", "assistant", "reports")]},
     position="sidebar",
+    expanded=True,
 )
 
 b = da.bundle()
