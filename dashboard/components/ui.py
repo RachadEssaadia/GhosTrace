@@ -88,16 +88,18 @@ def key_values(pairs: Dict[str, Any]) -> None:
 
 def style_fig(fig: go.Figure, height: int = 300, legend: bool = True) -> go.Figure:
     """Apply the SOC chart theme to a Plotly figure."""
+    light = st._config.get_option("theme.base") == "light"
+    ink, grid = ("#14213a", "#d3dce9") if light else ("#edf3fc", "#2c3e5a")
     fig.update_layout(
         height=height, margin=dict(l=8, r=8, t=28, b=8),
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(family="Inter, sans-serif", color="#b7c6dd", size=11),
+        font=dict(family="Inter, sans-serif", color=ink, size=11),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0, bgcolor="rgba(0,0,0,0)", font=dict(size=10)),
-        legend_title_text="", showlegend=legend, hoverlabel=dict(bgcolor="#0f1d33", bordercolor="#27406a", font_color="#e6edf7"),
+        legend_title_text="", showlegend=legend, hoverlabel=dict(bgcolor="#ffffff" if light else "#203047", bordercolor=grid, font_color=ink),
         colorway=["#22d3ee", "#3b82f6", "#a78bfa", "#f59e0b", "#ef4444", "#22c55e", "#f472b6"],
     )
-    fig.update_xaxes(gridcolor="#13243f", zerolinecolor="#13243f", linecolor="#1c2d4a")
-    fig.update_yaxes(gridcolor="#13243f", zerolinecolor="#13243f", linecolor="#1c2d4a")
+    fig.update_xaxes(gridcolor=grid, zerolinecolor=grid, linecolor=grid)
+    fig.update_yaxes(gridcolor=grid, zerolinecolor=grid, linecolor=grid)
     return fig
 
 

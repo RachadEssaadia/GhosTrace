@@ -24,6 +24,23 @@ def _clear_entity() -> None:
     st.session_state["ev_page"] = 1
 
 
+def _log_line(r: dict) -> str:
+    """One event as a single readable line. All values are escaped (log data is untrusted)."""
+    def val(key: str) -> str:
+        v = r.get(key)
+        return "" if v is None or pd.isna(v) else str(v)
+
+    level = val("severity").lower()
+    cls = level if level in ("critical", "high", "medium", "low") else "info"
+    who = val("user_id") or val("source_ip") or "unknown source"
+    target = val("domain") or val("destination_ip") or val("hostname")
+    route = f"{who} → {target}" if target else who
+    return (f'<div class="gt-log-row {cls}"><span>{r["timestamp"]:%b %d %H:%M:%S}</span>'
+            f'<span class="gt-badge {cls}">{esc(level or "info")}</span>'
+            f'<div><b>{esc(val("event_type").replace("_", " "))}</b> · {esc(route)}'
+            f'<small>{esc(val("description"))}</small></div></div>')
+
+
 def render() -> None:
     b = da.bundle()
     ev = b["events"]
@@ -90,6 +107,10 @@ def render() -> None:
         column_config={"anomaly_score": st.column_config.ProgressColumn("anomaly", min_value=0, max_value=100, format="%.0f"),
                        "timestamp": st.column_config.DatetimeColumn("time", format="MMM DD HH:mm:ss")},
     )
+    with st.expander("Readable log (this page)", expanded=True):
+        levels = st.pills("Show levels", ["critical", "high", "medium", "low"], selection_mode="multi", key="ev_log_levels")
+        records = [r for r in view.to_dict("records") if not levels or r["severity"] in levels]
+        st.markdown(f'<div class="gt-log">{"".join(_log_line(r) for r in records) or "No event at this level on this page."}</div>', unsafe_allow_html=True)
     rows = ev_sel.selection.rows if ev_sel and ev_sel.selection else []
     if not rows:
         st.caption("Select a row to inspect the event, its entities, alerts and campaigns.")
